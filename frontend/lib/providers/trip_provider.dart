@@ -4,13 +4,39 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/trip_model.dart';
 import '../services/api_service.dart';
 
+class TripLoadingNotifier extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  void setLoading(bool loading) => state = loading;
+}
+
+final tripLoadingProvider =
+    NotifierProvider<TripLoadingNotifier, bool>(TripLoadingNotifier.new);
+
 class TripListNotifier extends Notifier<List<Trip>> {
   @override
   List<Trip> build() {
-    // Initial state is empty. The UI or some init logic should call fetchTrips().
-    // Returning an empty list here to maintain synchronous return type.
+    _loadCachedTrips();
     fetchTrips();
     return [];
+  }
+
+  Future<void> _loadCachedTrips() async {
+    try {
+      final cached = await ApiService.getCachedTrips();
+      if (cached != null && cached.isNotEmpty && state.isEmpty) {
+        final List<dynamic> data = jsonDecode(cached);
+        final cachedTrips = data.map((json) {
+          json['id'] = json['id'].toString();
+          return Trip.fromJson(json);
+        }).toList();
+        if (state.isEmpty && cachedTrips.isNotEmpty) {
+          state = cachedTrips;
+          ref.read(tripLoadingProvider.notifier).setLoading(false);
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> fetchTrips() async {
@@ -18,22 +44,22 @@ class TripListNotifier extends Notifier<List<Trip>> {
       final response = await ApiService.getRequest('/trips');
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        // The backend `id` is an int, but frontend expects String. The fromJson in trip_model
-        // might need to handle this. Let's make sure it parses properly.
-        state = data.map((json) {
-          // Convert integer ID to string so fromJson works flawlessly
+        final trips = data.map((json) {
           json['id'] = json['id'].toString();
           return Trip.fromJson(json);
         }).toList();
+        state = trips;
+        await ApiService.saveCachedTrips(response.body);
       }
     } catch (e) {
       debugPrint('Error fetching trips: $e');
+    } finally {
+      ref.read(tripLoadingProvider.notifier).setLoading(false);
     }
   }
 
   Future<bool> addTrip(
       String destination, DateTime startDate, DateTime endDate, double budget) async {
-    
     final Map<String, dynamic> body = {
       'destination': destination,
       'start_date': startDate.toIso8601String().split('T')[0],

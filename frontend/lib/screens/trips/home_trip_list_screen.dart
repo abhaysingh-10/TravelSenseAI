@@ -18,6 +18,7 @@ class HomeTripListScreen extends ConsumerWidget {
     final trips = ref.watch(tripListProvider);
     final allExpenses = ref.watch(expenseListProvider);
     final authState = ref.watch(authProvider);
+    final isTripsLoading = ref.watch(tripLoadingProvider);
     final user = authState.user;
 
     final totalSpent = allExpenses.fold(0.0, (sum, exp) => sum + exp.amount);
@@ -90,12 +91,20 @@ class HomeTripListScreen extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: _buildStatCard(
-                            context, 'Total Trips', trips.length.toString()),
+                          context,
+                          'Total Trips',
+                          trips.length.toString(),
+                          isLoading: isTripsLoading && trips.isEmpty,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: _buildStatCard(context, 'Total Spent',
-                            '₹${_formatCurrency(totalSpent)}'),
+                        child: _buildStatCard(
+                          context,
+                          'Total Spent',
+                          '₹${_formatCurrency(totalSpent)}',
+                          isLoading: isTripsLoading && trips.isEmpty,
+                        ),
                       ),
                     ],
                   ),
@@ -127,8 +136,15 @@ class HomeTripListScreen extends ConsumerWidget {
                 ),
               ),
 
-              // Trip List or Empty State
-              if (trips.isEmpty)
+              // Trip List, Loading Skeleton, or Empty State
+              if (isTripsLoading && trips.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+                    child: _buildLoadingSkeleton(context),
+                  ),
+                )
+              else if (trips.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
@@ -235,7 +251,7 @@ class HomeTripListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatCard(BuildContext context, String title, String value) {
+  Widget _buildStatCard(BuildContext context, String title, String value, {bool isLoading = false}) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -262,15 +278,97 @@ class HomeTripListScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).primaryColor,
+          if (isLoading)
+            Container(
+              width: 50,
+              height: 24,
+              margin: const EdgeInsets.symmetric(vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            )
+          else
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).primaryColor,
+              ),
             ),
-          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingSkeleton(BuildContext context) {
+    return Column(
+      children: List.generate(
+        2,
+        (index) => Container(
+          margin: const EdgeInsets.only(bottom: 20),
+          padding: const EdgeInsets.all(16),
+          height: 140,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 100,
+                height: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 130,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: 80,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      width: double.infinity,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

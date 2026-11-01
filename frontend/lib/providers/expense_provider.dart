@@ -7,8 +7,26 @@ import '../services/api_service.dart';
 class ExpenseListNotifier extends Notifier<List<Expense>> {
   @override
   List<Expense> build() {
+    _loadCachedExpenses();
     fetchExpenses();
     return [];
+  }
+
+  Future<void> _loadCachedExpenses() async {
+    try {
+      final cached = await ApiService.getCachedExpenses();
+      if (cached != null && cached.isNotEmpty && state.isEmpty) {
+        final List<dynamic> data = jsonDecode(cached);
+        final cachedExpenses = data.map((json) {
+          json['id'] = json['id'].toString();
+          json['trip_id'] = json['trip_id'].toString();
+          return Expense.fromJson(json);
+        }).toList();
+        if (state.isEmpty && cachedExpenses.isNotEmpty) {
+          state = cachedExpenses;
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> fetchExpenses() async {
@@ -21,6 +39,7 @@ class ExpenseListNotifier extends Notifier<List<Expense>> {
           json['trip_id'] = json['trip_id'].toString();
           return Expense.fromJson(json);
         }).toList();
+        await ApiService.saveCachedExpenses(response.body);
       }
     } catch (e) {
       debugPrint('Error fetching expenses: $e');
@@ -29,7 +48,7 @@ class ExpenseListNotifier extends Notifier<List<Expense>> {
 
   Future<bool> addExpense(String tripId, String title, double amount, String category, DateTime date) async {
     final Map<String, dynamic> body = {
-      'trip_id': int.parse(tripId), // backend expects int
+      'trip_id': int.parse(tripId),
       'title': title,
       'amount': amount,
       'category': category,

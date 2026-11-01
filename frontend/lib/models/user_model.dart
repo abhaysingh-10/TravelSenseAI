@@ -1,3 +1,10 @@
+enum AuthStatus {
+  initial,
+  authenticated,
+  unauthenticated,
+  firstTime,
+}
+
 class User {
   final String id;
   final String email;
@@ -13,15 +20,25 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] ?? '',
-      email: json['email'] ?? '',
-      fullName: json['full_name'] ?? '',
-      isActive: json['is_active'] ?? true,
+      id: json['id']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      fullName: json['full_name']?.toString() ?? json['fullName']?.toString() ?? '',
+      isActive: json['is_active'] ?? json['isActive'] ?? true,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'email': email,
+      'full_name': fullName,
+      'is_active': isActive,
+    };
   }
 }
 
 class AuthState {
+  final AuthStatus status;
   final bool isLoginLoading;
   final bool isRegisterLoading;
   final String? error;
@@ -29,6 +46,7 @@ class AuthState {
   final String? accessToken;
 
   AuthState({
+    this.status = AuthStatus.initial,
     this.isLoginLoading = false,
     this.isRegisterLoading = false,
     this.error,
@@ -36,9 +54,12 @@ class AuthState {
     this.accessToken,
   });
 
-  bool get isAuthenticated => user != null && accessToken != null;
+  bool get isAuthenticated =>
+      (status == AuthStatus.authenticated || (user != null && accessToken != null)) &&
+      accessToken != null;
 
   AuthState copyWith({
+    AuthStatus? status,
     bool? isLoginLoading,
     bool? isRegisterLoading,
     String? error,
@@ -46,6 +67,7 @@ class AuthState {
     String? accessToken,
   }) {
     return AuthState(
+      status: status ?? this.status,
       isLoginLoading: isLoginLoading ?? this.isLoginLoading,
       isRegisterLoading: isRegisterLoading ?? this.isRegisterLoading,
       error: error,
