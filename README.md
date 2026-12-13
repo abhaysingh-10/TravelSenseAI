@@ -8,8 +8,16 @@
 [![Scikit-Learn](https://img.shields.io/badge/ML-Scikit--Learn-F7931E?logo=scikitlearn)](https://scikit-learn.org)
 [![Gemini](https://img.shields.io/badge/AI-Google_Gemini-4285F4?logo=google)](https://ai.google.dev)
 
-> [!NOTE]
-> **Live Demo & App Walkthrough:** Explore an interactive showcase and detailed explanation of how TravelSense AI works on the **[TravelSense AI Demo ](https://portfolio-tau-ecru-62.vercel.app/)**.
+---
+
+
+###  See TravelSense AI in action
+
+Take an interactive tour of the app and see how it works.
+
+<a href="YOUR_DEMO_LINK">
+  <img src="https://img.shields.io/badge/▶_Live_Demo-Explore_TravelSense_AI-2563EB?style=for-the-badge" alt="Open the TravelSense AI live demo">
+</a>
 
 ---
 
@@ -18,7 +26,6 @@
 TravelSense AI is an end-to-end mobile travel platform engineered to streamline trip planning, cost estimation, and expense management. By synthesizing predictive regression models, unsupervised behavioral clustering, and large language model (LLM) orchestration, the system provides real-time budget forecasting, style-driven destination curation, custom multi-day itineraries, and quantitative spending analytics.
 
 ---
-
 ## Key System Modules
 
 ### 1. Predictive Machine Learning Engine
