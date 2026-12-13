@@ -15,7 +15,7 @@
 
 Take an interactive tour of the app and see how it works.
 
-<a href="YOUR_DEMO_LINK">
+<a href="https://portfolio-tau-ecru-62.vercel.app/">
   <img src="https://img.shields.io/badge/▶_Live_Demo-Explore_TravelSense_AI-2563EB?style=for-the-badge" alt="Open the TravelSense AI live demo">
 </a>
 
