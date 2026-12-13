@@ -8,6 +8,9 @@
 [![Scikit-Learn](https://img.shields.io/badge/ML-Scikit--Learn-F7931E?logo=scikitlearn)](https://scikit-learn.org)
 [![Gemini](https://img.shields.io/badge/AI-Google_Gemini-4285F4?logo=google)](https://ai.google.dev)
 
+> [!NOTE]
+> **Live Demo & App Walkthrough:** Explore an interactive showcase and detailed explanation of how TravelSense AI works on the **[TravelSense AI Demo Website](https://portfolio-tau-ecru-62.vercel.app/)**.
+
 ---
 
 ## Executive Overview

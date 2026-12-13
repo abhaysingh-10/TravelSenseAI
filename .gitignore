@@ -23,6 +23,7 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
+
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id
@@ -65,3 +66,7 @@ frontend/build/
 test/
 
 .vscode/
+
+# Portfolio Website Showcase
+/portfolio/
+
