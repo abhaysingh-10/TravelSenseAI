@@ -9,7 +9,7 @@
 [![Gemini](https://img.shields.io/badge/AI-Google_Gemini-4285F4?logo=google)](https://ai.google.dev)
 
 > [!NOTE]
-> **Live Demo & App Walkthrough:** Explore an interactive showcase and detailed explanation of how TravelSense AI works on the **[TravelSense AI Demo Website](https://portfolio-tau-ecru-62.vercel.app/)**.
+> **Live Demo & App Walkthrough:** Explore an interactive showcase and detailed explanation of how TravelSense AI works on the **[TravelSense AI Demo ](https://portfolio-tau-ecru-62.vercel.app/)**.
 
 ---
 
